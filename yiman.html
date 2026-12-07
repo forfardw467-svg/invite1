@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ыйман и Айхана</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f4ec;
+    --sage: #8f9b6a;
+    --sage-dark: #5d6844;
+    --sage-light: #c3cba4;
+    --ink: #4f4d3c;
+    --ink-soft: #7d7a63;
+    --gold: #a79a6c;
+    --line: rgba(143, 155, 106, .6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Cormorant Garamond', serif; color: var(--ink); min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 10%, #fffdf6 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #ece6d3 0%, transparent 50%),
+      var(--paper);
+  }
+
+  /* ===== ВОРОТА ===== */
+  #gate {
+    position: fixed; inset: 0; z-index: 50; background: #f4f2ec;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; perspective: 1200px; transition: opacity 1s ease;
+  }
+  #gate.fade { opacity: 0; pointer-events: none; }
+  #gate.shake .gate-wrap { animation: shake .5s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translate(0,0); }
+    20% { transform: translate(-4px, 1px); }
+    40% { transform: translate(4px, -1px); }
+    60% { transform: translate(-3px, 0); }
+    80% { transform: translate(2px, 1px); }
+  }
+  .gate-wrap {
+    position: relative; width: min(96vw, 440px); aspect-ratio: 1438 / 2556;
+  }
+  .door {
+    position: absolute; top: 0; height: 100%; width: 50%;
+    background-color: #f4f2ec; background-repeat: no-repeat; background-size: 200% 100%;
+    backface-visibility: hidden;
+    transition: transform 1.8s cubic-bezier(.7, 0, .2, 1);
+    box-shadow: 0 0 30px rgba(0,0,0,.15);
+  }
+  .door.left  { left: 0;  background-position: left center;  transform-origin: left center; }
+  .door.right { right: 0; background-position: right center; transform-origin: right center; }
+  #gate.open .door.left  { transform: rotateY(-110deg); }
+  #gate.open .door.right { transform: rotateY(110deg); }
+
+  .open-btn {
+    position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--sage); border: 2px solid #f4f2ec; color: #fff;
+    font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; cursor: pointer; z-index: 5;
+    box-shadow: 0 6px 20px rgba(60, 65, 40, .25);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  .open-btn::after {
+    content: ''; position: absolute; inset: 6px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.6);
+  }
+  #gate.open .open-btn { opacity: 0; pointer-events: none; transition: opacity .6s; }
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); }
+    50%      { transform: translate(-50%,-50%) scale(1.05); }
+  }
+
+  /* ===== ЯЗЫК ===== */
+  #topBar { position: fixed; top: 14px; right: 14px; z-index: 40; display: none; }
+  .lang {
+    display: flex; background: #fff; border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px; box-shadow: 0 4px 12px rgba(60,65,40,.12);
+  }
+  .lang button {
+    border: none; background: transparent; padding: 6px 12px; border-radius: 999px;
+    font-family: 'Cormorant Garamond', serif; font-size: 15px; letter-spacing: 2px;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .lang button.active { background: var(--sage); color: #fff; font-weight: 600; }
+
+  /* ===== ОСНОВНОЙ САЙТ ===== */
+  #main { display: none; }
+  #main.show { display: block; }
+  .page { max-width: 480px; margin: 0 auto; padding: 28px 16px 80px; }
+
+  .card {
+    position: relative; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 34px 22px; margin: 22px 0; text-align: center;
+    box-shadow: 0 10px 28px rgba(80, 85, 50, .08);
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+  .card.visible { opacity: 1; transform: none; }
+  .card::before {
+    content: ''; position: absolute; inset: 7px;
+    border: 1px solid rgba(143,155,106,.35); border-radius: 3px; pointer-events: none;
+  }
+  .card > * { position: relative; }
+
+  .eyebrow { font-size: 15px; letter-spacing: 5px; text-transform: uppercase; color: var(--sage-dark); }
+  .names {
+    font-family: 'Great Vibes', cursive; font-size: clamp(44px, 12vw, 60px);
+    line-height: 1.1; color: var(--ink); margin: 10px 0 4px;
+  }
+  .amp { font-family: 'Great Vibes', cursive; font-size: 30px; color: var(--sage); }
+  .cover-photo {
+    width: 100%; max-width: 300px; aspect-ratio: 4 / 5; object-fit: cover;
+    border-radius: 160px 160px 6px 6px; border: 1px solid var(--line);
+    margin: 22px auto 0; display: block; box-shadow: 0 0 0 6px rgba(195,203,164,.35);
+  }
+  .lead { font-size: 19px; line-height: 1.6; color: var(--ink-soft); margin-top: 18px; }
+  .divider {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 16px 0; color: var(--sage); font-size: 14px;
+  }
+  .divider::before, .divider::after { content: ''; width: 60px; height: 1px; background: var(--line); }
+
+  .title {
+    font-size: clamp(20px, 6vw, 25px); font-weight: 600; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--sage-dark);
+  }
+  .text { font-size: clamp(17px, 4.8vw, 20px); line-height: 1.6; color: var(--ink-soft); margin-top: 14px; }
+  .parents {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px;
+    font-size: 17px; color: var(--ink-soft);
+  }
+  .parents b { display: block; font-weight: 600; color: var(--sage-dark); margin-top: 2px; }
+  .label { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-top: 18px; }
+  .big {
+    font-family: 'Great Vibes', cursive; font-size: clamp(38px, 10vw, 48px);
+    color: var(--sage-dark); margin-top: 2px; line-height: 1.15;
+  }
+  .time { font-size: clamp(18px, 5vw, 22px); color: var(--ink-soft); margin-top: 6px; }
+
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+  .countdown div { border: 1px solid var(--line); border-radius: 6px; padding: 12px 2px; background: #fff; }
+  .countdown span { display: block; font-size: clamp(24px, 7vw, 32px); font-weight: 600; color: var(--sage-dark); }
+  .countdown small { font-size: clamp(9px, 2.6vw, 11px); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); }
+
+  .gallery {
+    position: relative; overflow: hidden; border-radius: 6px; margin: 16px auto 0;
+    max-width: 300px; border: 1px solid var(--line);
+  }
+  .gallery .track { display: flex; transition: transform .8s ease; }
+  .gallery img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--sage-light); cursor: pointer; transition: all .3s; }
+  .dots span.on { background: var(--sage); width: 22px; border-radius: 999px; }
+
+  .cal { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 16px 10px; margin-top: 18px; }
+  .cal-title { font-family: 'Great Vibes', cursive; font-size: 32px; color: var(--sage-dark); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; margin-top: 8px; font-size: 17px; }
+  .cal-grid .wd { color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+  .cal-grid .hl {
+    background: var(--sage); color: #fff; border-radius: 50%;
+    width: 34px; height: 34px; line-height: 34px; margin: 0 auto; font-weight: 600;
+    box-shadow: 0 0 0 3px var(--sage-light);
+  }
+
+  .btn {
+    display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 999px;
+    border: 1px solid var(--sage); background: transparent; color: var(--sage-dark);
+    font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .3s;
+  }
+  .btn:hover { background: rgba(143,155,106,.12); }
+  .btn.fill { background: var(--sage); color: #fff; }
+  .btn.fill:hover { background: var(--sage-dark); }
+  .venue-name { font-size: clamp(22px, 6.5vw, 27px); font-weight: 600; color: var(--sage-dark); margin-top: 6px; }
+  .venue-addr { font-size: 17px; color: var(--ink-soft); margin-top: 4px; }
+  .map-frame { width: 100%; height: 200px; border: 1px solid var(--line); border-radius: 6px; margin-top: 14px; }
+
+  .rsvp input {
+    width: 100%; padding: 14px 18px; border: 1px solid var(--line); border-radius: 999px;
+    background: #fff; color: var(--ink); font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; margin-top: 16px; outline: none;
+  }
+  .rsvp input:focus { border-color: var(--sage); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .choices .btn { margin-top: 0; }
+  .choices .btn.on { background: var(--sage); color: #fff; }
+  .hint { min-height: 24px; margin-top: 10px; font-size: 16px; color: var(--sage-dark); }
+
+  .footer {
+    text-align: center; margin-top: 26px;
+    font-family: 'Great Vibes', cursive; font-size: clamp(32px, 9vw, 40px); color: var(--sage-dark);
+  }
+
+  #musicBtn {
+    position: fixed; right: 14px; bottom: 22px; z-index: 30;
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: var(--sage-dark);
+    font-size: 18px; cursor: pointer; box-shadow: 0 6px 16px rgba(60,65,40,.18); display: none;
+  }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" preload="none"></audio>
+<button id="musicBtn" aria-label="Музыка">♪</button>
+
+<!-- ===== ВОРОТА ===== -->
+<div id="gate">
+  <div class="gate-wrap">
+    <div class="door left"></div>
+    <div class="door right"></div>
+    <button class="open-btn" id="openBtn">Нажмите</button>
+  </div>
+</div>
+
+<div id="topBar">
+  <div class="lang">
+    <button id="btn-ru" class="active">РУС</button>
+    <button id="btn-ky">КЫР</button>
+  </div>
+</div>
+
+<!-- ===== ОСНОВНОЙ САЙТ ===== -->
+<div id="main">
+<div class="page">
+
+  <div class="card" data-block="cover">
+    <div class="eyebrow" id="tCoverTop"></div>
+    <div class="names" id="tNames"></div>
+    <img class="cover-photo" id="imgMain" alt="">
+    <p class="lead" id="tCoverText"></p>
+    <div class="divider">✦</div>
+    <div class="eyebrow" id="tCoverDay"></div>
+    <div class="big" id="tCoverDate"></div>
+    <div class="time" id="tCoverMonth"></div>
+  </div>
+
+  <div class="card" data-block="ceremony">
+    <div class="title" id="tCeremony"></div>
+    <div class="divider">✦</div>
+    <div class="text" id="tCeremonyText"></div>
+    <div class="parents">
+      <div><span id="tParentsG"></span><b id="pParentsG"></b></div>
+      <div><span id="tParentsB"></span><b id="pParentsB"></b></div>
+    </div>
+    <div class="label" id="tGroomLbl"></div>
+    <div class="big" id="pGroom"></div>
+    <div class="label" id="tBrideLbl"></div>
+    <div class="big" id="pBride"></div>
+  </div>
+
+  <div class="card" data-block="countdown">
+    <div class="title" id="tCount"></div>
+    <div class="divider">✦</div>
+    <div class="countdown">
+      <div><span id="cD">0</span><small id="uD"></small></div>
+      <div><span id="cH">0</span><small id="uH"></small></div>
+      <div><span id="cM">0</span><small id="uM"></small></div>
+      <div><span id="cS">0</span><small id="uS"></small></div>
+    </div>
+  </div>
+
+  <div class="card" data-block="gallery">
+    <div class="title" id="tGallery"></div>
+    <div class="divider">✦</div>
+    <div class="gallery"><div class="track" id="track"></div></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="card" data-block="banquet">
+    <div class="title" id="tBanquet"></div>
+    <div class="divider">✦</div>
+    <div class="label" id="tStart"></div>
+    <div class="time" id="tTime"></div>
+    <div class="big" id="tDay"></div>
+    <div class="time" id="tMonYear"></div>
+    <div class="cal">
+      <div class="cal-title" id="calTitle"></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <button class="btn" id="tAddCal"></button>
+    <div class="label" id="tPlace"></div>
+    <div class="venue-name" id="venueName"></div>
+    <div class="venue-addr" id="venueAddr"></div>
+    <iframe class="map-frame" id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <a class="btn fill" id="mapBtn" target="_blank" rel="noopener"></a>
+  </div>
+
+  <div class="card rsvp" data-block="rsvp">
+    <div class="title" id="tRsvp"></div>
+    <div class="divider">✦</div>
+    <input id="guestName" maxlength="60">
+    <div class="choices">
+      <button class="btn" data-v="yes"></button>
+      <button class="btn" data-v="no"></button>
+    </div>
+    <button class="btn fill" id="tSend"></button>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="footer" id="footer"></div>
+</div>
+</div>
+
+<script>
+// ============================================================
+// НАСТРОЙКИ — меняйте только здесь
+// ============================================================
+const INVITE = {
+  // Фон ворот: файл в папке backgrounds. Путь относительно sites/yiman.html
+  gate: "../backgrounds/bg13.jpeg",
+
+  photos: {
+    main: "../photos/116.jpeg",
+    gallery: [
+      
+      "../photos/114.jpeg", "../photos/115.jpeg", "../photos/116.jpeg", "../photos/117.jpeg"
+    ]
+  },
+  music: ["../music/song3.mp3", "../music/song3.mp3"],
+  groom: "Ыйман",
+  bride: "Айхана",
+  eventDateISO: "2027-11-29T16:00:00+06:00",
+  year: 2027, month: 11, day: 29, banquetStart: "16:00",
+  durationHours: 5,
+  venueName: "Банкетный зал «Ак Жол»",
+  venueAddr: "г. Бишкек, Кыргызстан",
+  venueMapQuery: "Ak Zhol banquet hall Bishkek",
+  show: { cover: true, ceremony: true, countdown: true, gallery: true, banquet: true, rsvp: true },
+  rsvp: {
+    formAction: "",
+    fields: { name: "entry.111111111", attend: "entry.222222222" },
+    yesValue: "Приду", noValue: "Не могу"
+  },
+  texts: {
+    ru: {
+      coverTop: "Мы женимся!",
+      coverText: "Будем счастливы видеть вас рядом в этот особенный день",
+      coverDay: "Понедельник",
+      ceremony: "О церемонии",
+      ceremonyText: "С огромной радостью приглашаем вас разделить с нами самый важный день нашей жизни. Мы будем счастливы видеть вас рядом в этот вечер и принять ваши искренние пожелания.",
+      parentsG: "Родители жениха", parentsB: "Родители невесты",
+      pParentsG: "Жумабековы", pParentsB: "Асановы",
+      groomLbl: "Жених", brideLbl: "Невеста",
+      count: "До свадьбы осталось",
+      uD: "Дней", uH: "Часов", uM: "Минут", uS: "Секунд",
+      gallery: "Наши моменты",
+      banquet: "О банкете",
+      start: "Банкет состоится в",
+      weekdayName: "Понедельник",
+      addCal: "Добавить в календарь",
+      place: "Место проведения",
+      mapBtn: "Проложить маршрут",
+      rsvp: "Подтвердите участие",
+      namePh: "Ваше имя", yes: "Приду", no: "Не могу",
+      send: "Отправить ответ",
+      errName: "Напишите ваше имя",
+      errChoice: "Выберите, придёте или нет",
+      thanks: "Спасибо! Ваш ответ отправлен.",
+      weekdays: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
+      months: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+      calDesc: "Приглашение на свадьбу",
+      footer: "Ыйман & Айхана"
+    },
+    ky: {
+      coverTop: "Биз үйлөнөбүз!",
+      coverText: "Бул өзгөчө күндө сиздин биз менен болушуңузду күтөбүз",
+      coverDay: "Дүйшөмбү",
+      ceremony: "Той жөнүндө",
+      ceremonyText: "Өмүрүбүздүн эң маанилүү күнүн бизге кошулуп бөлүшүүңүздү чын жүрөктөн күтөбүз. Бул кечте сиздин ак батаңызды угуп, бизди колдосоңуз кубанычтуу болот.",
+      parentsG: "Күйөөнүн ата-энеси", parentsB: "Келиндин ата-энеси",
+      pParentsG: "Жумабековдор", pParentsB: "Асановдор",
+      groomLbl: "Күйөө", brideLbl: "Келин",
+      count: "Тойго чейин",
+      uD: "Күн", uH: "Саат", uM: "Мүнөт", uS: "Секунд",
+      gallery: "Биздин учурлар",
+      banquet: "Ооз тамак жөнүндө",
+      start: "Ооз тамак өтөт",
+      weekdayName: "Дүйшөмбү",
+      addCal: "Календарга кошуу",
+      place: "Өткөрүлүүчү жер",
+      mapBtn: "Жолду түзүү",
+      rsvp: "Катышууну тастыктаңыз",
+      namePh: "Атыңыз", yes: "Келем", no: "Келбейм",
+      send: "Жообуңузду жөнөтүү",
+      errName: "Атыңызды жазыңыз",
+      errChoice: "Келесизби же жокпу, тандаңыз",
+      thanks: "Рахмат! Жообуңуз жөнөтүлдү.",
+      weekdays: ["Дш","Шш","Шр","Бш","Жм","Иш","Жк"],
+      months: ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+      calDesc: "Үйлөнүү тоюна чакыруу",
+      footer: "Ыйман & Айхана"
+    }
+  }
+};
+// ============================================================
+
+let lang = "ru", choice = null, slideIdx = 0, musicIdx = 0, slideTimer = null;
+const $ = id => document.getElementById(id);
+const T = () => INVITE.texts[lang];
+
+function applyGate() {
+  const img = `url("${INVITE.gate}")`;
+  document.querySelectorAll(".door").forEach(d => d.style.backgroundImage = img);
+}
+
+function applyContent() {
+  const I = INVITE;
+  applyGate();
+  $("imgMain").src = I.photos.main;
+  $("track").innerHTML = I.photos.gallery.map(s => `<img src="${s}" alt="">`).join("");
+  $("dots").innerHTML = I.photos.gallery.map((_, i) => `<span data-i="${i}"></span>`).join("");
+  $("dots").querySelectorAll("span").forEach(d => d.onclick = () => showSlide(+d.dataset.i));
+  showSlide(0);
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => showSlide((slideIdx + 1) % I.photos.gallery.length), 4000);
+
+  $("bgMusic").src = I.music[0];
+  $("mapFrame").src = "https://maps.google.com/maps?q=" + encodeURIComponent(I.venueMapQuery) + "&output=embed";
+  $("mapBtn").href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(I.venueMapQuery);
+
+  document.querySelectorAll("[data-block]").forEach(el => {
+    if (I.show[el.dataset.block] === false) el.style.display = "none";
+  });
+}
+
+function applyTexts() {
+  const tx = T(), I = INVITE;
+  $("tCoverTop").textContent = tx.coverTop;
+  $("tNames").innerHTML = `${I.groom} <span class="amp">&amp;</span> ${I.bride}`;
+  $("tCoverText").textContent = tx.coverText;
+  $("tCoverDay").textContent = tx.coverDay;
+  $("tCoverDate").textContent = I.day;
+  $("tCoverMonth").textContent = `${tx.months[I.month - 1]} ${I.year}`;
+
+  $("tCeremony").textContent = tx.ceremony;
+  $("tCeremonyText").textContent = tx.ceremonyText;
+  $("tParentsG").textContent = tx.parentsG;
+  $("pParentsG").textContent = tx.pParentsG;
+  $("tParentsB").textContent = tx.parentsB;
+  $("pParentsB").textContent = tx.pParentsB;
+  $("tGroomLbl").textContent = tx.groomLbl;
+  $("tBrideLbl").textContent = tx.brideLbl;
+  $("pGroom").textContent = I.groom;
+  $("pBride").textContent = I.bride;
+
+  $("tCount").textContent = tx.count;
+  $("uD").textContent = tx.uD; $("uH").textContent = tx.uH;
+  $("uM").textContent = tx.uM; $("uS").textContent = tx.uS;
+  $("tGallery").textContent = tx.gallery;
+
+  $("tBanquet").textContent = tx.banquet;
+  $("tStart").textContent = tx.start;
+  $("tTime").textContent = `${I.banquetStart}  ${tx.weekdayName}`;
+  $("tDay").textContent = I.day;
+  $("tMonYear").textContent = `${tx.months[I.month - 1]} ${I.year}`;
+  $("tAddCal").textContent = tx.addCal;
+  $("tPlace").textContent = tx.place;
+  $("venueName").textContent = I.venueName;
+  $("venueAddr").textContent = I.venueAddr;
+  $("mapBtn").textContent = tx.mapBtn;
+
+  $("tRsvp").textContent = tx.rsvp;
+  $("guestName").placeholder = tx.namePh;
+  document.querySelector('[data-v="yes"]').textContent = tx.yes;
+  document.querySelector('[data-v="no"]').textContent = tx.no;
+  $("tSend").textContent = tx.send;
+  $("hint").textContent = "";
+  $("footer").textContent = tx.footer;
+
+  renderCalendar();
+  updateCountdown();
+}
+
+function renderCalendar() {
+  const tx = T(), I = INVITE;
+  $("calTitle").textContent = `${tx.months[I.month - 1]} ${I.year}`;
+  let html = tx.weekdays.map(w => `<div class="wd">${w}</div>`).join("");
+  const offset = (new Date(I.year, I.month - 1, 1).getDay() + 6) % 7;
+  const days = new Date(I.year, I.month, 0).getDate();
+  for (let i = 0; i < offset; i++) html += `<div></div>`;
+  for (let d = 1; d <= days; d++) html += `<div class="${d === I.day ? "hl" : ""}">${d}</div>`;
+  $("calGrid").innerHTML = html;
+}
+
+function updateCountdown() {
+  const diff = Math.max(0, new Date(INVITE.eventDateISO).getTime() - Date.now());
+  $("cD").textContent = Math.floor(diff / 86400000);
+  $("cH").textContent = Math.floor((diff % 86400000) / 3600000);
+  $("cM").textContent = Math.floor((diff % 3600000) / 60000);
+  $("cS").textContent = Math.floor((diff % 60000) / 1000);
+}
+
+function showSlide(i) {
+  slideIdx = i;
+  $("track").style.transform = `translateX(-${i * 100}%)`;
+  document.querySelectorAll("#dots span").forEach((d, k) => d.classList.toggle("on", k === i));
+}
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  $("btn-ru").classList.toggle("active", l === "ru");
+  $("btn-ky").classList.toggle("active", l === "ky");
+  applyTexts();
+}
+
+// ---- Появление блоков при прокрутке ----
+function revealCards() {
+  const cards = [...document.querySelectorAll(".card")];
+  if (!cards.length) return;
+
+  // Первый блок показываем сразу
+  cards[0].classList.add("visible");
+
+  // Остальные появляются, когда попадают в экран
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.05 });
+    cards.slice(1).forEach(c => io.observe(c));
+  }
+
+  // Запасной вариант: если прокрутки нет, блоки появятся сами по очереди
+  cards.forEach((c, i) => {
+    setTimeout(() => c.classList.add("visible"), 1800 + i * 900);
+  });
+}
+
+// ---- Авто-докрутка, пока человек не трогает экран ----
+function autoScroll() {
+  let userActive = false;
+  const stop = () => { userActive = true; };
+  ["touchstart", "wheel", "mousedown", "keydown"].forEach(ev =>
+    window.addEventListener(ev, stop, { once: true, passive: true })
+  );
+
+  const timer = setInterval(() => {
+    if (userActive) { clearInterval(timer); return; }
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (window.scrollY >= max - 1) { clearInterval(timer); return; }
+    window.scrollBy(0, 1);
+  }, 35);
+}
+
+// ---- Ворота ----
+$("openBtn").addEventListener("click", () => {
+  const gate = $("gate");
+  if (gate.classList.contains("open")) return;
+
+  gate.classList.add("shake");
+  setTimeout(() => {
+    gate.classList.add("open");
+    $("bgMusic").play().then(showMusicOn).catch(() => {});
+    $("musicBtn").style.display = "block";
+  }, 500);
+
+  setTimeout(() => gate.classList.add("fade"), 2600);
+
+  setTimeout(() => {
+    gate.style.display = "none";
+    $("topBar").style.display = "block";
+    $("main").classList.add("show");
+    window.scrollTo(0, 0);
+    revealCards();
+    autoScroll();
+  }, 3600);
+});
+
+// ---- Музыка ----
+function showMusicOn() {
+  $("musicBtn").textContent = "❚❚";
+  $("musicBtn").classList.add("playing");
+}
+$("musicBtn").addEventListener("click", () => {
+  const m = $("bgMusic");
+  if (m.paused) m.play().then(showMusicOn).catch(() => {});
+  else {
+    m.pause();
+    $("musicBtn").textContent = "♪";
+    $("musicBtn").classList.remove("playing");
+  }
+});
+$("bgMusic").addEventListener("ended", () => {
+  musicIdx = (musicIdx + 1) % INVITE.music.length;
+  $("bgMusic").src = INVITE.music[musicIdx];
+  $("bgMusic").play().catch(() => {});
+});
+
+// ---- Языки ----
+$("btn-ru").addEventListener("click", () => setLang("ru"));
+$("btn-ky").addEventListener("click", () => setLang("ky"));
+
+// ---- Календарь .ics ----
+function addToCalendar() {
+  const I = INVITE, tx = T();
+  const start = new Date(I.eventDateISO);
+  const end = new Date(start.getTime() + I.durationHours * 3600000);
+  const fmt = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const ics = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding//RU", "BEGIN:VEVENT",
+    `UID:${Date.now()}@wedding`, `DTSTAMP:${fmt(new Date())}`,
+    `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`,
+    `SUMMARY:${I.groom} & ${I.bride}`, `LOCATION:${I.venueName}, ${I.venueAddr}`,
+    `DESCRIPTION:${tx.calDesc}`, "END:VEVENT", "END:VCALENDAR"
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "wedding.ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("tAddCal").addEventListener("click", addToCalendar);
+
+// ---- RSVP ----
+document.querySelectorAll("[data-v]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    choice = btn.dataset.v;
+    document.querySelectorAll("[data-v]").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+  });
+});
+$("tSend").addEventListener("click", () => {
+  const tx = T();
+  const name = $("guestName").value.trim();
+  if (!name) { $("hint").textContent = tx.errName; return; }
+  if (!choice) { $("hint").textContent = tx.errChoice; return; }
+  const R = INVITE.rsvp;
+  if (R.formAction) {
+    const body = new URLSearchParams();
+    body.append(R.fields.name, name);
+    body.append(R.fields.attend, choice === "yes" ? R.yesValue : R.noValue);
+    fetch(R.formAction, { method: "POST", mode: "no-cors", body }).catch(() => {});
+  } else {
+    console.log({ name, choice });
+  }
+  $("hint").textContent = tx.thanks;
+});
+
+// ---- Запуск ----
+applyContent();
+setLang("ru");
+setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
